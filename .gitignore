@@ -1,0 +1,31 @@
+# LaTeX aux files
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.vrb
+*.bbl
+*.blg
+_region_.tex
+*.tex.bak
+
+# OS files
+.DS_Store
+
+# Pre-2026 archive (large, not for the site)
+pre2026/
+
+# Student-identifying material — NEVER commit (this repo is public)
+grades/
+presentationnotes.rtf
+*.xlsx
+*.xls
+~$*
+
+# Private working notes (every .rtf here is a personal note file)
+*.rtf
