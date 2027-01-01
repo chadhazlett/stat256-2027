@@ -153,13 +153,13 @@
       math(box);
 
       function written() {
-        box.innerHTML = q.question + '<form><textarea id="w" maxlength="2000" aria-label="Your answer"></textarea><div class="row"><button class="main">Submit</button></div></form><p class="soft">' + (C.endpoint ? "An AI model may read your answer and give feedback. It can be wrong, and it isn’t a grade. Don’t include personal information." : "Write your answer, then compare it with a model answer.") + "</p>";
+        box.innerHTML = q.question + '<form><textarea id="w" maxlength="2000" aria-label="Your answer"></textarea><div class="row"><button class="main">Submit</button></div></form><p class="soft">' + (C.endpoint && C.aiFeedback ? "An AI model may read your answer and give feedback. It can be wrong, and it isn’t a grade. Don’t include personal information." : "Write your answer, then compare it with a model answer.") + "</p>";
         $("form", box).onsubmit = function (e) {
           e.preventDefault(); var text = $("#w").value.trim(), btn = $("form button", box);
           if (done || btn.disabled) return;
           if (text.length < 15) { out.innerHTML = ""; say("warn", "<b>Write a sentence or two first.</b>"); return; }
           tries++; out.innerHTML = ""; nav.innerHTML = "";
-          if (!C.endpoint) return compare();
+          if (!C.endpoint || !C.aiFeedback) { log(ev({ type: "written", attempt: tries, answer: text })); return compare(); }
           btn.disabled = true; var wait = say("", "<p>Reading your answer…</p>"), id = rid(), n = tries;
           post({ kind: "written", id: id, course: COURSE, handle: S.handle, key: key, round: round, attempt: n, answer: text }, 45000).then(function (r) {
             if (!r || !r.ok) throw 0; wait.remove();

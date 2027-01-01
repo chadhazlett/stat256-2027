@@ -5,6 +5,8 @@ window.PRACTICE_CONFIG = {
   home: "../index.html",
   // Paste the Apps Script web app address here to turn on logging. Empty = nothing is sent.
   endpoint: "",
+  // true = written answers get AI feedback (needs the API key in the Sheet script). false = model answer only.
+  aiFeedback: false,
   // Question sets, in the order shown. Each is a file in sets/.
   sets: ["background"]
 };
