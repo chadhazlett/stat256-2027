@@ -30,3 +30,16 @@ label.opt.out{opacity:.55}
 .note p{margin:6px 0}.note p:first-child{margin-top:0}.note p:last-child{margin-bottom:0}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
 ul.sum{list-style:none;padding:0}ul.sum li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:9px 0}
+.step{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 14px;overflow-x:auto}
+.step .soft{display:block;font-size:.86rem;margin-top:2px}.step.ok{border-color:var(--good);opacity:1}
+ol.steps{padding-left:26px;margin:12px 0;border-bottom:1px solid var(--line);padding-bottom:10px}li.empty{list-style:none;margin-left:-26px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.84rem;line-height:1.5}
+#fig{margin:16px 0}#fig table{border-collapse:collapse;width:100%;margin:10px 0;font-variant-numeric:tabular-nums}
+#fig th,#fig td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;font-weight:400}#fig th:first-child{text-align:left}#fig thead th{color:var(--soft);font-size:.88rem}
+#fig caption{text-align:left;font-weight:600;padding-bottom:4px}#fig svg{width:100%;height:auto;display:block}
+#fig .hit{stroke:var(--soft);opacity:.6}#fig .miss{stroke:var(--miss);stroke-width:3}#fig .mu{stroke:var(--ink);stroke-width:1.5}
+#fig fieldset{border:0;padding:0;margin:0 0 8px}#fig fieldset label{display:inline-flex;gap:8px;align-items:center;margin:4px 18px 4px 0;min-height:32px}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:7px 10px;max-width:100%}
+.key i{display:inline-block;width:18px;border-top:2px solid var(--soft);vertical-align:middle;margin:0 6px 0 0}.key i.m{border-top:3px solid var(--miss);margin-left:14px}
+:root{--miss:#c2410c}@media (prefers-color-scheme:dark){:root{--miss:#f08a4b}}
+@media (max-width:480px){#fig table{font-size:.86rem}#fig th,#fig td{padding:7px 3px;white-space:nowrap}#fig caption{white-space:normal}}

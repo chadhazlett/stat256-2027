@@ -83,7 +83,7 @@
 
   function home() {
     document.title = "Practice · " + C.courseName;
-    var h = '<h1>Practice</h1><p>Ungraded practice, with new numbers each time. The in-class exam draws on these ideas.</p>';
+    var h = '<h1>Practice</h1><p>Ungraded practice you can repeat as often as you like. The in-class exam draws on these ideas.</p>';
     C.sets.forEach(function (id) {
       var s = SETS[id]; if (!s) return;
       h += "<h2>" + s.title + "</h2><p class='soft'>" + s.intro + "</p>";
@@ -100,20 +100,24 @@
       if (i >= part.questions.length) return summary();
       var def = part.questions[i], key = set.id + "/" + part.id + "/" + def.id, r = rngFrom(seed + 7919 * (i + 1));
       var q = def.type === "written" ? Object.assign({ type: "written" }, RUBRICS[key]) : def.make(r, ctx);
-      var tries = 0, hinted = false, done = false;
+      var tries = 0, hinted = false, done = false, ready = false;
       show('<p class="soft">' + part.title + " · question " + (i + 1) + " of " + part.questions.length + "</p>" +
         (q.type !== "written" && ctx.html ? '<div class="scenario">' + ctx.html + "</div>" : "") +
         '<div id="q"></div><div id="out" aria-live="polite"></div><div class="row" id="nav"></div>');
       var box = $("#q"), out = $("#out"), nav = $("#nav");
       function say(cls, html) { var n = el('<div class="note ' + cls + '">' + html + "</div>"); out.appendChild(n); math(n); return n; }
-      function ev(extra) { return Object.assign({ set: set.id, part: part.id, question: def.id, round: round, problem: q.type === "written" ? "" : ctx.label || "" }, extra); }
+      function ev(extra) { return Object.assign({ set: set.id, part: part.id, question: def.id, round: round, problem: q.type === "written" ? "" : q.label || ctx.label || "" }, extra); }
       function finish(level) {
         done = true; S.marks[key] = Math.max(mark(key), level); save(); results.push([def.label, level]);
-        box.querySelectorAll("input,textarea,button").forEach(function (n) { n.disabled = true; });
+        box.querySelectorAll("input,textarea,button").forEach(function (n) { if (!n.closest("#fig")) n.disabled = true; });
         nav.innerHTML = '<button class="main">' + (i + 1 < part.questions.length ? "Next question" : "Finish") + "</button>";
         nav.firstChild.onclick = function () { i++; step(); };
       }
-      function solution() { say("", "<p><b>Worked solution</b></p>" + q.solution); }
+      function solution() {
+        var steps = q.type === "order" ? "<ol>" + q.steps.slice(0, q.n).map(function (x) { return "<li>" + x.html + '<br><span class="soft">' + x.why + "</span></li>"; }).join("") + "</ol>" : "";
+        say("", "<p><b>Worked solution</b></p>" + steps + q.solution);
+      }
+      function offer() { var b = el("<p><button class=\"link\">See the worked solution</button></p>"); b.firstChild.onclick = function () { b.remove(); solution(); }; out.appendChild(b); }
       function helpers() {
         nav.innerHTML = (hinted ? "" : '<button id="hint">Hint</button>') + '<button id="sol">Show the solution</button>';
         if (!hinted) $("#hint").onclick = function () { hinted = true; say("", "<p><b>Hint.</b> " + q.hint + "</p>"); helpers(); };
@@ -122,13 +126,13 @@
       function grade(right, answer, tag, msg) {
         tries++; out.innerHTML = "";
         log(ev({ type: "answer", attempt: tries, hint: hinted, correct: right, answer: answer, mistake: right ? "" : tag }));
-        if (right) { say("good", "<b>Right.</b> " + (q.after || "")); if (tries > 1 || hinted) solution(); finish(tries === 1 && !hinted ? 2 : 1); return; }
+        if (right) { say("good", "<b>Right.</b> " + (q.after || "")); if (tries > 1 || hinted) solution(); else offer(); finish(tries === 1 && !hinted ? 2 : 1); return; }
         if (tries === 1) { say("warn", "<b>Not quite.</b> " + (msg || "")); if (!hinted) { hinted = true; say("", "<p><b>Hint.</b> " + q.hint + "</p>"); } helpers(); return; }
         say("warn", "<b>Not quite.</b> " + (msg || "")); solution(); finish(1);
       }
 
       if (q.type === "number") {
-        box.innerHTML = q.prompt + '<form class="row"><input type="text" id="a" aria-label="Your answer" autocomplete="off" spellcheck="false" placeholder="e.g. 0.048 or 4.8%"><button class="main">Check</button></form><p class="soft" id="fmt">' + (q.format || "Decimal, percent or fraction. Keep three significant digits.") + "</p>";
+        box.innerHTML = q.prompt + '<form class="row"><input type="text" id="a" aria-label="Your answer" autocomplete="off" spellcheck="false" placeholder="' + (q.prob ? "e.g. 0.048 or 4.8%" : "") + '"><button class="main">Check</button></form><p class="soft" id="fmt">' + (q.format || "Decimal, percent or fraction. Keep three significant digits.") + "</p>";
         $("form", box).onsubmit = function (e) {
           e.preventDefault(); if (done) return;
           var raw = $("#a").value, p = parseNum(raw), f = $("#fmt");
@@ -136,21 +140,51 @@
           if (q.prob && (p.v > 1 || p.v < 0)) { f.textContent = "A probability is between 0 and 1. If you meant a percent, add the % sign. This didn’t count as a try."; return; }
           var right = close(p.v, q.answer, q), m = null;
           if (!right) m = (q.mistakes || []).filter(function (x) { return close(p.v, x.value, q); })[0];
-          if (!right && !m && close(p.v, q.answer, { rel: 0.03 })) { f.textContent = "Very close. Check your rounding and give three significant digits. This didn’t count as a try."; return; }
+          if (!right && !m && !q.exact && close(p.v, q.answer, { rel: 0.03 })) { f.textContent = "Very close. Check your rounding and give three significant digits. This didn’t count as a try."; return; }
           grade(right, raw.trim(), m ? m.tag : "other", m ? m.msg : "");
         };
         $("#a").focus({ preventScroll: true }); helpers();
       } else if (q.type === "choice") {
         var opts = shuffle(q.options, r);
-        box.innerHTML = q.prompt + "<form>" + opts.map(function (o, j) { return '<label class="opt"><input type="radio" name="o" value="' + j + '"><span>' + o.html + "</span></label>"; }).join("") + '<div class="row"><button class="main">Check</button></div></form>';
+        box.innerHTML = q.prompt + (q.mount ? '<div id="fig"></div>' : "") + "<form>" + opts.map(function (o, j) { return '<label class="opt"><input type="radio" name="o" value="' + j + '"><span>' + o.html + "</span></label>"; }).join("") + '<div class="row"><button class="main">Check</button></div></form>';
         $("form", box).onsubmit = function (e) {
-          e.preventDefault(); var c = $("input:checked", box); if (!c || done) return;
+          e.preventDefault(); var c = $("input[name=o]:checked", box); if (!c || done) return;
+          if (q.needs && !ready) { out.innerHTML = ""; say("warn", "<b>" + q.needs + "</b>"); return; }
           var o = opts[+c.value]; if (!o.correct) { c.disabled = true; c.checked = false; c.parentNode.classList.add("out"); }
           grade(!!o.correct, o.tag, o.tag, o.msg);
         };
+        if (q.mount) q.mount($("#fig", box), function (m) { if (!q.needsMode || q.needsMode === m) ready = true; });
         helpers();
+      } else if (q.type === "order") {
+        order(); helpers();
       } else written();
       math(box);
+
+      // Tap the steps of a derivation into order. Steps past q.n are decoys.
+      function order() {
+        var pool = shuffle(q.steps.map(function (s, j) { return j; }), r), picked = [], locked = 0;
+        box.innerHTML = q.prompt + '<p class="soft">Tap the steps in order. Tap a chosen step to take it back. ' + (q.steps.length - q.n === 1 ? "One step doesn’t belong." : "") + '</p><ol class="steps" id="chosen"></ol><div id="pool"></div><div class="row"><button class="main" id="ck">Check</button></div>';
+        function card(j) { return '<button type="button" class="step" data-j="' + j + '">' + q.steps[j].html + (q.steps[j].why ? '<span class="soft">' + q.steps[j].why + "</span>" : "") + "</button>"; }
+        function draw(focusSel) {
+          $("#chosen").innerHTML = picked.map(function (j, k) { return "<li>" + card(j) + "</li>"; }).join("") || '<li class="empty soft">Your steps will appear here.</li>';
+          $("#pool").innerHTML = pool.filter(function (j) { return picked.indexOf(j) < 0; }).map(card).join("");
+          math($("#chosen")); math($("#pool"));
+          $("#chosen").querySelectorAll("button").forEach(function (b, k) { if (k < locked) { b.disabled = true; b.classList.add("ok"); } b.onclick = function () { picked.splice(k, 1); draw("#pool .step"); }; });
+          $("#pool").querySelectorAll("button").forEach(function (b) { b.onclick = function () { if (picked.length < q.n) { picked.push(+b.dataset.j); draw("#pool .step"); } }; });
+          $("#ck").disabled = picked.length < q.n;
+          if (focusSel) { var f = picked.length < q.n ? $(focusSel) : $("#ck"); if (f) f.focus({ preventScroll: true }); }
+        }
+        $("#ck").onclick = function () {
+          if (done) return;
+          var k = 0; while (k < q.n && picked[k] === k) k++;
+          var ans = picked.map(function (j) { return j < q.n ? j + 1 : "decoy"; }).join(" > ");
+          if (k === q.n) return grade(true, ans);
+          var tag = picked[k] >= q.n ? "used the step that doesn't belong" : "out of order at step " + (k + 1), msg = picked[k] >= q.n && q.steps[picked[k]].msg || "";
+          grade(false, ans, tag, (k ? "Your first " + (k === 1 ? "step is" : k + " steps are") + " right. " : "The first step isn’t right yet. ") + msg);
+          if (!done) { locked = k; picked = picked.slice(0, k); draw(); }
+        };
+        draw();
+      }
 
       function written() {
         box.innerHTML = q.question + '<form><textarea id="w" maxlength="2000" aria-label="Your answer"></textarea><div class="row"><button class="main">Submit</button></div></form><p class="soft">' + (C.endpoint && C.aiFeedback ? "An AI model may read your answer and give feedback. It can be wrong, and it isn’t a grade. Don’t include personal information." : "Write your answer, then compare it with a model answer.") + "</p>";
@@ -186,7 +220,7 @@
     function summary() {
       var n = results.filter(function (x) { return x[1] === 2; }).length;
       show("<h1>" + n + " of " + results.length + " right on the first try</h1><ul class='sum'>" + results.map(function (x) { return "<li><span>" + x[0] + "</span><span class='soft'>" + (x[1] === 2 ? "First try" : "Needed help") + "</span></li>"; }).join("") + "</ul>" +
-        '<div class="row"><button class="main" id="again">Try again with new numbers</button><button id="back">All practice</button></div>');
+        '<div class="row"><button class="main" id="again">' + (part.fixed ? "Try again" : "Try again with new numbers") + '</button><button id="back">All practice</button></div>');
       $("#again").onclick = function () { run(set, part); }; $("#back").onclick = function () { location.hash = "#/"; };
     }
   }

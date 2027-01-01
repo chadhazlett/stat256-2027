@@ -7,5 +7,23 @@
       "Because humans are so much more common, even a 3% false flag rate produces many false flags, so the real chance is far below 95%."
     ],
     "model": "The 95% figure is P(flag | robot), but your colleague is using it as P(robot | flag). Going from one to the other requires the base rate, and only 2% of those tested are robots. Humans are so common that even a 3% false flag rate creates more false flags than true ones: in 10,000 tests, about 294 humans are flagged and 190 robots. So a flagged individual is a robot only about 39% of the time."
+  },
+  "background/truefalse/residuals": {
+    "question": "<p>A student regresses \\(Y\\) on \\(X\\) with OLS. They check the residuals, find that they’re exactly uncorrelated with \\(X\\), and conclude: “So there’s no confounding, and my estimate is unbiased.”</p><p>In two to four sentences, explain what’s wrong with that reasoning.</p>",
+    "points": [
+      "OLS makes the residuals uncorrelated with X by construction, so this check would pass for any data.",
+      "Unbiasedness is about the unobserved errors, which need to satisfy \\(E[\\epsilon \\mid X]=0\\). The residuals are not the errors.",
+      "The data used in the regression can’t show this, so it has to be argued from how X came about, such as through randomization."
+    ],
+    "model": "The check can’t fail. OLS chooses the coefficients so that the residuals are uncorrelated with \\(X\\), even when there’s severe confounding. What matters is whether the true errors satisfy \\(E[\\epsilon \\mid X]=0\\), and we never see those. The case for that has to come from how \\(X\\) was assigned, not from the residuals."
+  },
+  "background/coverage/pattern": {
+    "question": "<p>Look back at the pattern in the simulation: coverage was too low in small samples, worse for the exponential data, and close to 95% for both by \\(N=500\\).</p><p>In two to five sentences, explain why.</p>",
+    "points": [
+      "With a small sample, the standard error is estimated imprecisely. Using 1.96 ignores that, so the intervals are too narrow, even for normal data.",
+      "The exponential is skewed, so with small N the sample mean isn’t close to normally distributed. Using the t critical value doesn’t fix that.",
+      "As N grows, the central limit theorem makes the mean approximately normal and the standard error is estimated well, so coverage approaches 95%."
+    ],
+    "model": "The 1.96 comes from a normal distribution with a known standard error. With small samples we estimate that standard error, and ignoring the extra uncertainty makes the intervals too narrow. The t critical value fixes this for normal data. Exponential data have a second problem: they’re skewed, so the mean of a few draws isn’t close to normal, and the usual interval misses too often. As N grows, the central limit theorem takes care of the shape and the standard error is estimated well, so both approach 95%."
   }
 }
