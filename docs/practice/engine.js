@@ -83,7 +83,7 @@
 
   function home() {
     document.title = "Practice · " + C.courseName;
-    var h = '<h1>Practice</h1><p>Ungraded practice you can repeat as often as you like. The in-class exam draws on these ideas.</p>';
+    var h = '<h1>Practice</h1><p>Ungraded practice you can repeat as often as you like. What we do in class will build on these ideas.</p>';
     C.sets.forEach(function (id) {
       var s = SETS[id]; if (!s) return;
       h += "<h2>" + s.title + "</h2><p class='soft'>" + s.intro + "</p>";

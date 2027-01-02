@@ -5,6 +5,7 @@ theme: minima
 header_pages:
   - syllabus.md
   - slides.md
+  - practice/index.html
   - resources.md
   - section.md
   - older.md

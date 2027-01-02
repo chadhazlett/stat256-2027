@@ -290,7 +290,7 @@
   /* ---------- OLS in matrix form (Problem 3) ---------- */
   var I = "(\\mathbf{X}^\\top\\mathbf{X})^{-1}";
   var ols = {
-    id: "ols", title: "OLS in matrix form (optional)", blurb: "Put the classic derivations together, step by step.", fixed: true,
+    id: "ols", title: "OLS in matrix form", blurb: "Put the classic derivations together, step by step.", fixed: true,
     questions: [
       { id: "derive", label: "Deriving the estimator", make: function () {
         return { type: "order", n: 5, prompt: "<p>Derive the \\(\\beta\\) that minimizes the sum of squared errors, \\(S(\\beta)\\).</p>", steps: [

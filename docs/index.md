@@ -16,6 +16,7 @@ This course covers causality as it applies to the challenges of real applied res
 
 - [Syllabus](syllabus.html)
 - [Slides](slides.html)
+- [Practice](practice/): ungraded online exercises, starting with a review of background statistics
 - [Resources](resources.html)
 - [Section](section.html)
 
