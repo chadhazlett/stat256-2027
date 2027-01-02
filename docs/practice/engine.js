@@ -65,15 +65,15 @@
   }
   function askHandle(next) {
     show('<h1>Pick a handle</h1><p>This lets your instructor see which ideas are giving the class trouble, without knowing who you are.</p>' +
-      '<form id="f"><label for="h">A word of 3 to 12 letters. We’ll add two digits.</label><div class="row"><input type="text" id="h" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main">Continue</button></div><p id="err" role="alert"></p></form>' +
-      '<div class="note"><p><b>Please don’t use your real name or student ID.</b></p><p>We save your handle, your answers and the time. None of it counts toward your grade. If you want individual help, tell your instructor your handle.</p><p>Used this on another device? Enter your full handle, like <i>otter47</i>.</p></div>' +
+      '<form id="f"><label for="h">A word plus two digits you’ll remember, like <i>otter47</i>.</label><div class="row"><input type="text" id="h" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main">Continue</button></div><p id="err" role="alert"></p></form>' +
+      '<div class="note"><p><b>Please don’t use your real name or student ID.</b></p><p>We save your handle, your answers and the time. None of it counts toward your grade. If you want individual help, tell your instructor your handle.</p><p>This browser will remember your handle. On another device, or if you’ve used this before, enter the same one again.</p></div>' +
       '<p><button class="link" id="skip">Skip, and use a random one</button></p>');
     function set(h) { S.handle = h; save(); header(); next(); }
     $("#f").onsubmit = function (e) {
       e.preventDefault(); var v = $("#h").value.trim().toLowerCase().replace(/-/g, "");
       if (/^[a-z]{3,12}\d{2}$/.test(v)) return set(v);
-      if (/^[a-z]{3,12}$/.test(v)) return set(v + (10 + Math.floor(Math.random() * 90)));
-      $("#err").textContent = "Use 3 to 12 letters, with no spaces. If you already have a handle, include its two digits.";
+      if (/^[a-z]{3,12}$/.test(v)) { $("#err").textContent = "Add two digits to the end, so you aren’t mixed up with someone who picked the same word."; return; }
+      $("#err").textContent = "Use 3 to 12 letters and then two digits, with no spaces.";
     };
     $("#skip").onclick = function () { set("guest" + (1000 + Math.floor(Math.random() * 9000))); };
     $("#h").focus();
